@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAV Wildfire Detection - Full 22 Slides (Final Verified)</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #0f172a; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        #slide-deck { width: 1280px; height: 720px; background-color: white; position: relative; flex-shrink: 0; transform-origin: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); overflow: hidden; }
+        .slide { display: none; width: 100%; height: 100%; padding: 50px 70px; flex-direction: column; }
+        .slide.active { display: flex; }
+        .img-container { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; position: relative; }
+        .img-container img { max-width: 100%; max-height: 100%; object-fit: contain; z-index: 10; }
+        .img-placeholder { position: absolute; color: #94a3b8; font-size: 0.8rem; font-weight: 500; text-align: center; background: rgba(248, 250, 252, 0.8); padding: 5px 10px; border-radius: 4px; }
+        .nav-controls { position: absolute; bottom: 30px; right: 40px; display: flex; gap: 10px; z-index: 100; }
+        .nav-btn { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #475569; transition: all 0.2s; }
+        .nav-btn:hover { background: #e2e8f0; transform: scale(1.1); }
+        .slide-counter { position: absolute; bottom: 35px; left: 50px; color: #94a3b8; font-size: 0.9rem; font-weight: 600; }
+        h2 { font-size: 2.5rem; font-weight: 800; color: #1e293b; margin-bottom: 25px; letter-spacing: -0.02em; border-left: 8px solid #ef4444; padding-left: 20px; }
+        .tag { display: inline-block; padding: 4px 12px; background: #fee2e2; color: #ef4444; border-radius: 6px; font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; }
+        .diagram-box { background: white; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: center; }
+        .label-pill { padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; text-align: center; }
+        .math { font-family: 'Times New Roman', serif; font-style: italic; font-weight: bold; color: #1e293b; }
+    </style>
+</head>
+<body>
+
+<div id="slide-deck">
+    <!-- Slide 1: Title -->
+    <div class="slide active justify-center items-center text-center">
+        <div class="w-24 h-2 bg-red-500 mb-10"></div>
+        <h1 class="text-6xl font-black text-slate-900 mb-6">UAV 기반 실시간 산불 탐지</h1>
+        <p class="text-2xl text-slate-500 mb-16 font-light">Real-time Segmentation + Knowledge Distillation</p>
+        <div class="flex gap-4"><span class="px-6 py-2 bg-slate-100 rounded-full text-slate-600 font-bold">논문 분석 중심 발표</span></div>
+    </div>
+
+    <!-- Slide 2: Challenges -->
+    <div class="slide">
+        <div class="tag">Part 1</div>
+        <h2>왜 UAV 산불 탐지가 어려운가</h2>
+        <div class="grid grid-cols-2 gap-12 flex-1 min-h-0">
+            <div class="grid grid-rows-2 gap-4 min-h-0">
+                <div class="img-container"><img src="images/slide2_1.jpg"><div class="img-placeholder">images/slide2_1.jpg</div></div>
+                <div class="img-container"><img src="images/slide2_2.jpg"><div class="img-placeholder">images/slide2_2.jpg</div></div>
+            </div>
+            <div class="flex flex-col justify-center space-y-10 text-2xl font-bold text-slate-700">
+                <p>• 초기 산불: 연기 위주로 형체 불분명</p>
+                <p>• 배경 변화: 고도·각도·조명의 급격한 변화</p>
+                <p>• 자원 제약: 엣지 환경에서의 실시간 처리 필수</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Structural Limitations -->
+    <div class="slide">
+        <div class="tag">Part 1</div>
+        <h2>기존 방법의 구조적 한계</h2>
+        <div class="grid grid-cols-3 gap-8 flex-1 min-h-0">
+            <div class="flex flex-col min-h-0">
+                <div class="img-container flex-1 mb-6"><img src="images/slide3_1.jpg"><div class="img-placeholder">images/slide3_1.jpg</div></div>
+                <p class="text-xl font-bold text-center">Classification</p>
+                <p class="text-slate-500 text-center mt-2">위치 정보 부재</p>
+            </div>
+            <div class="flex flex-col min-h-0">
+                <div class="img-container flex-1 mb-6"><img src="images/slide3_2.jpg"><div class="img-placeholder">images/slide3_2.jpg</div></div>
+                <p class="text-xl font-bold text-center text-red-600">Detection</p>
+                <p class="text-slate-500 text-center mt-2">정밀 경계 표현 불가</p>
+            </div>
+            <div class="flex flex-col min-h-0">
+                <div class="img-container flex-1 mb-6"><img src="images/slide3_3.jpg"><div class="img-placeholder">images/slide3_3.jpg</div></div>
+                <p class="text-xl font-bold text-center">False Positive</p>
+                <p class="text-slate-500 text-center mt-2">배경 오검출 빈번</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Why Segmentation -->
+    <div class="slide">
+        <div class="tag">Part 1</div>
+        <h2>Segmentation을 선택한 이유</h2>
+        <div class="grid grid-cols-2 gap-12 flex-1 min-h-0 items-center">
+            <div class="img-container h-5/6"><img src="images/slide4.jpg"><div class="img-placeholder">images/slide4.jpg</div></div>
+            <div class="space-y-8 text-2xl font-bold text-slate-700">
+                <p>• Pixel-level 판단으로 정밀도 확보</p>
+                <p>• 연기 확산 형태 보존 가능</p>
+                <p>• “존재 여부” + “영역” 동시 파악</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Core Question -->
+    <div class="slide justify-center items-center text-center">
+        <div class="tag">Part 2</div>
+        <h2 class="text-5xl mb-16 border-none p-0">논문의 핵심 질문</h2>
+        <div class="flex items-center justify-center gap-16 mb-16">
+            <div class="bg-slate-50 p-10 rounded-3xl w-96 shadow-sm border border-slate-200">
+                <p class="text-3xl font-bold text-red-500 mb-2">Segmentation</p>
+                <p class="text-xl text-slate-500">정확하지만 무겁다</p>
+            </div>
+            <i class="fas fa-exchange-alt text-4xl text-slate-300"></i>
+            <div class="bg-slate-50 p-10 rounded-3xl w-96 shadow-sm border border-slate-200">
+                <p class="text-3xl font-bold text-blue-500 mb-2">UAV 환경</p>
+                <p class="text-xl text-slate-500">실시간성이 필수다</p>
+            </div>
+        </div>
+        <p class="text-4xl font-black text-slate-800">"표현력은 유지하면서 가볍게 만들 수 있는가?"</p>
+    </div>
+
+    <!-- Slide 6: Big Picture -->
+    <div class="slide">
+        <div class="tag">Part 2</div>
+        <h2>전체 시스템 개요 (Big Picture)</h2>
+        <div class="flex-1 min-h-0">
+            <div class="img-container"><img src="images/figure1.jpg"><div class="img-placeholder">images/figure1.jpg</div></div>
+        </div>
+        <div class="mt-6 text-center text-2xl font-bold text-slate-600 italic">"Teacher(SAM) → Pseudo-labels → Student(PIDNet)"</div>
+    </div>
+
+    <!-- Slide 7: Teacher Model Role (Horizontal Redesign) -->
+     <div class="slide">
+        <div class="tag">Part 2. 논문 분석</div>
+        <h2>Teacher Model: Pseudo-label Generator</h2>
+        <div class="flex-1 flex flex-col justify-center gap-10">
+            <div class="diagram-box flex-row justify-center gap-8 bg-slate-50 border-none shadow-inner py-12 w-full">
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center gap-4 w-64">
+                    <div class="w-full h-36 bg-white border-2 border-slate-300 rounded-xl flex items-center justify-center relative shadow-sm">
+                        <div class="absolute inset-0 border-4 border-red-500 m-6 rounded-sm"></div>
+                        <i class="fas fa-image text-slate-200 text-4xl"></i>
+                    </div>
+                    <span class="label-pill bg-red-100 text-red-600">Input: BBox Prompt</span>
+                </div>
+                
+                <div class="flex items-center"><i class="fas fa-arrow-right text-slate-300 text-3xl"></i></div>
+                
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center gap-4 w-72">
+                    <div class="w-44 h-44 bg-blue-600 rounded-full flex flex-col items-center justify-center text-white shadow-xl border-8 border-blue-100">
+                        <i class="fas fa-brain text-4xl mb-2"></i>
+                        <span class="font-black text-xl">SAM</span>
+                        <span class="text-[10px] opacity-80 uppercase tracking-tighter">Foundation Model</span>
+                    </div>
+                    <span class="label-pill bg-blue-100 text-blue-600">Zero-shot Inference</span>
+                </div>
+
+                <div class="flex items-center"><i class="fas fa-arrow-right text-slate-300 text-3xl"></i></div>
+                
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center gap-4 w-64">
+                    <div class="w-full h-36 bg-slate-800 rounded-xl flex items-center justify-center shadow-lg">
+                        <div class="w-20 h-14 bg-yellow-400 rounded-full blur-md opacity-70"></div>
+                    </div>
+                    <span class="label-pill bg-yellow-100 text-yellow-700">Output: Pseudo-label</span>
+                </div>
+            </div>
+            <div class="text-center">
+                <p class="text-2xl font-bold text-slate-600 italic">"추가 학습 없이 BBox 정보만으로 정교한 마스크 자동 생성"</p>
+            </div>
+        </div>
+    </div>
+	
+    <!-- Slide 8: Why GT is not enough (Fixed Shading & Text Color) -->
+	<div class="slide">
+        <div class="tag">Part 2. 논문 분석</div>
+        <h2>왜 GT(Hard Label)만으로는 부족한가</h2>
+        <div class="grid grid-cols-2 gap-12 flex-1 min-h-0 items-center">
+            <div class="diagram-box h-5/6 bg-slate-900 border-none relative overflow-hidden">
+                <div class="absolute top-4 left-4 text-white opacity-40 text-xs font-mono">Pixel Grid Analysis</div>
+                <div class="grid grid-cols-2 w-full h-full gap-4 p-4">
+                    <!-- Hard Label -->
+                    <div class="flex flex-col items-center justify-center border border-slate-700 rounded-xl p-4">
+                        <p class="text-slate-800 font-bold mb-6">Hard Label (0 or 1)</p>
+                        <div class="w-32 h-32 bg-white flex items-center justify-center">
+                            <div class="w-16 h-32 bg-black self-start"></div>
+                        </div>
+                        <p class="text-red-400 text-xs mt-4">이산적(Discrete) / 정보 손실</p>
+                    </div>
+                    <!-- Soft Knowledge -->
+                    <div class="flex flex-col items-center justify-center border border-slate-700 rounded-xl p-4">
+                        <p class="text-slate-800 font-bold mb-6">Soft Label (Prob.)</p>
+                        <div class="w-32 h-32 bg-gradient-to-r from-white via-slate-400 to-black"></div>
+                        <p class="text-blue-400 text-xs mt-4">연속적(Continuous) / 경계 보존</p>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-8">
+                <div class="p-8 bg-amber-50 border-l-8 border-amber-400 rounded-r-2xl shadow-sm">
+                    <h4 class="text-2xl font-bold text-amber-900 mb-4">연기의 물리적 특성</h4>
+                    <p class="text-lg text-amber-800 leading-relaxed">산불 연기는 경계가 불분명한 <b>반투명(Semi-transparent)</b> 객체입니다. 0과 1로만 정의된 GT는 이러한 '모호함의 지식'을 담지 못합니다.</p>
+                </div>
+                <p class="text-2xl font-black text-slate-700 pl-4">"Teacher의 확률 분포(Soft Target)가<br>Student에게 더 풍부한 가이드를 제공"</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Slide 9: Workflow (Fixed Colored Numbers) -->
+    <div class="slide">
+        <div class="tag">Part 2. 논문 분석</div>
+        <h2>Pseudo-label Generation Workflow</h2>
+        <div class="flex-1 min-h-0 flex flex-col justify-center">
+            <div class="relative flex items-center justify-between w-full px-10">
+                <div class="absolute top-1/2 left-0 w-full h-1 bg-slate-200 -z-10"></div>
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center gap-4 bg-white p-6 rounded-2xl border-2 border-red-400 shadow-md w-48">
+                    <div class="w-14 h-14 bg-red-400 rounded-full flex items-center justify-center text-white text-xl font-bold">01</div>
+                    <div class="text-center"><p class="font-bold text-slate-800">BBox Prompt</p><p class="text-xs text-slate-400">Human Annotated</p></div>
+                </div>
+                <i class="fas fa-arrow-right text-slate-300 text-2xl"></i>
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center gap-4 bg-white p-6 rounded-2xl border-2 border-blue-500 shadow-md w-48">
+                    <div class="w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center text-white text-xl font-bold">02</div>
+                    <div class="text-center"><p class="font-bold text-blue-600">SAM Inference</p><p class="text-xs text-slate-400">Pseudo-mask 생성</p></div>
+                </div>
+                <i class="fas fa-arrow-right text-slate-300 text-2xl"></i>
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center gap-4 bg-white p-6 rounded-2xl border-2 border-yellow-400 shadow-md w-48">
+                    <div class="w-14 h-14 bg-yellow-400 rounded-full flex items-center justify-center text-white text-xl font-bold">03</div>
+                    <div class="text-center"><p class="font-bold text-slate-800">Canny Edge</p><p class="text-xs text-slate-400">Boundary 추출</p></div>
+                </div>
+                <i class="fas fa-arrow-right text-slate-300 text-2xl"></i>
+                <!-- Step 4 -->
+                <div class="flex flex-col items-center gap-4 bg-white p-6 rounded-2xl border-2 border-green-500 shadow-md w-48">
+                    <div class="w-14 h-14 bg-green-600 rounded-full flex items-center justify-center text-white text-xl font-bold">04</div>
+                    <div class="text-center"><p class="font-bold text-green-600">Final Target</p><p class="text-xs text-slate-400">Student 학습 데이터</p></div>
+                </div>
+            </div>
+            <div class="mt-16 p-8 bg-slate-50 rounded-3xl border border-slate-200 text-center">
+                <p class="text-xl text-slate-600 leading-relaxed">"수작업 라벨링 비용을 획기적으로 줄이면서도,<br><b>Semantic Mask</b>와 <b>Boundary Edge</b>라는 두 가지 핵심 지식을 동시에 확보하는 파이프라인"</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: Student Architecture -->
+    <div class="slide">
+        <div class="tag">Part 2</div>
+        <h2>Student: PIDNet Architecture</h2>
+        <div class="grid grid-cols-2 gap-12 flex-1 min-h-0 items-center">
+            <div class="img-container h-5/6 flex-col p-10">
+                <div class="flex flex-col gap-6 w-full">
+                    <div class="flex items-center gap-4"><div class="w-24 h-12 bg-blue-500 rounded text-white flex items-center justify-center font-bold shadow">Detail</div><div class="flex-1 h-1 bg-blue-200"></div><div class="w-12 h-12 rounded-full border-2 border-blue-500 flex items-center justify-center font-bold text-blue-500">P</div></div>
+                    <div class="flex items-center gap-4"><div class="w-24 h-12 bg-green-500 rounded text-white flex items-center justify-center font-bold shadow">Context</div><div class="flex-1 h-1 bg-green-200"></div><div class="w-12 h-12 rounded-full border-2 border-green-500 flex items-center justify-center font-bold text-green-500">I</div></div>
+                    <div class="flex items-center gap-4"><div class="w-24 h-12 bg-red-500 rounded text-white flex items-center justify-center font-bold shadow">Boundary</div><div class="flex-1 h-1 bg-red-200"></div><div class="w-12 h-12 rounded-full border-2 border-red-500 flex items-center justify-center font-bold text-red-500">D</div></div>
+                </div>
+                <div class="mt-10 p-4 bg-slate-800 rounded-xl text-white text-center font-bold w-full">PIDNet-S: 7.72M Params / 25.88 FPS</div>
+            </div>
+            <div class="space-y-6">
+                <h3 class="text-2xl font-bold text-orange-600 mb-4">3-Branch 상호 보완 구조</h3>
+                <div class="space-y-4">
+                    <div class="p-4 bg-blue-50 rounded-xl border-l-4 border-blue-500 font-bold text-slate-700">P (Proportional): 고해상도 세부 정보 보존</div>
+                    <div class="p-4 bg-green-50 rounded-xl border-l-4 border-green-500 font-bold text-slate-700">I (Integral): 저해상도 전역 문맥 정보 파악</div>
+                    <div class="p-4 bg-red-50 rounded-xl border-l-4 border-red-500 font-bold text-slate-700">D (Derivative): 연기 경계면 정밀 추출</div>
+                </div>
+            </div>
+        </div>
+    </div>
+	
+    <!-- Slide 11: Loss -->
+    <div class="slide">
+        <div class="tag">Part 2</div>
+        <h2>Multi-faceted Distillation Loss</h2>
+        <div class="grid grid-cols-2 gap-12 flex-1 min-h-0 items-center">
+            <div class="flex flex-col justify-center">
+                <div class="text-center mb-10">
+                    <p class="text-4xl math mb-4 text-black">Loss = λ₀l₀ + λ₁l₁ + λ₂l₂ + λ₃l₃</p>
+                    <p class="text-xl text-slate-400">(λ₀=0.4, λ₁=20, λ₂=1, λ₃=1)</p>
+                </div>
+                <div class="img-container h-48"><img src="images/figure3.jpg"><div class="img-placeholder">images/figure3.jpg</div></div>
+            </div>
+            <div class="p-10 bg-slate-50 rounded-3xl border border-slate-200 shadow-sm">
+                <h4 class="text-2xl font-bold text-slate-800 mb-6">BAS-Loss (l3)의 핵심 역할</h4>
+                <p class="text-xl text-slate-600 leading-relaxed">경계 예측값이 임계치(0.8)를 넘는 픽셀에서만 오차를 계산. <b>가장 판별하기 어려운 연기 경계 영역</b>의 정확도를 집중적으로 향상시킴.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 12: Effectiveness -->
+    <div class="slide">
+        <div class="tag">Part 2. 논문 분석</div>
+        <h2>Distillation이 특히 효과적인 지점</h2>
+        <div class="grid grid-cols-2 gap-12 flex-1 min-h-0 items-center">
+            <div class="diagram-box h-5/6 bg-slate-50 border-none shadow-inner p-10">
+                <div class="w-full space-y-10">
+                    <div class="flex items-center gap-6">
+                        <div class="w-24 h-24 bg-white border-4 border-slate-200 rounded-full flex items-center justify-center text-slate-300 text-4xl"><i class="fas fa-cloud"></i></div>
+                        <div class="flex-1 h-2 bg-slate-200 rounded-full relative">
+                            <div class="absolute -top-8 left-0 text-xs font-bold text-slate-400 uppercase">Input: Thin Smoke</div>
+                            <div class="absolute top-0 left-0 h-full bg-blue-500 rounded-full" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="p-6 bg-white rounded-2xl border-2 border-blue-100 shadow-sm">
+                        <p class="text-blue-600 font-bold mb-2"><i class="fas fa-info-circle mr-2"></i>Dark Knowledge의 힘</p>
+                        <p class="text-slate-600 text-sm">단순히 '연기다/아니다'가 아니라, 배경과 섞인 <b>희미한 연기의 확률 패턴</b>을 학습하여 원거리 탐지력을 극대화</p>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-8 text-2xl font-bold text-slate-700">
+                <p class="flex items-center gap-4"><i class="fas fa-check text-blue-500"></i> 연기 경계면의 모호함 해결</p>
+                <p class="flex items-center gap-4"><i class="fas fa-check text-blue-500"></i> 원거리의 작은 화염 탐지</p>
+                <p class="flex items-center gap-4"><i class="fas fa-check text-blue-500"></i> 배경과 섞이는 모호한 영역</p>
+                <div class="mt-10 p-6 bg-blue-600 text-white rounded-2xl text-lg font-medium shadow-lg">
+                    "Teacher의 통찰력을 흡수하여<br>경량 모델의 표현력 한계를 극복"
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 13: Real-time -->
+    <div class="slide">
+        <div class="tag">Part 2</div>
+        <h2>실시간성을 확보한 이유</h2>
+        <div class="grid grid-cols-2 gap-12 flex-1 min-h-0 items-center">
+            <div class="img-container h-5/6"><img src="images/slide13_jetson.jpg"><div class="img-placeholder">images/slide13_jetson.jpg</div></div>
+            <div class="space-y-10">
+                <ul class="space-y-6 text-2xl font-bold text-slate-700">
+                    <li>• 네트워크 경량화 (PIDNet-S)</li>
+                    <li>• 추론 시 Teacher 제거</li>
+                    <li>• 입력 해상도 최적화</li>
+                </ul>
+                <div class="p-10 bg-green-600 text-white rounded-3xl text-center shadow-lg">
+                    <p class="text-4xl font-black text-white">UAV 탑재 가능 FPS 달성</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14: Quantitative Results -->
+    <div class="slide">
+        <div class="tag">Part 3</div>
+        <h2>정량 결과 해석 (mIoU)</h2>
+        <div class="grid grid-cols-2 gap-12 flex-1 min-h-0 items-center">
+            <div class="img-container h-5/6 flex-col p-10">
+                <div class="w-full space-y-8">
+                    <div>
+                        <div class="flex justify-between mb-2 font-bold text-slate-500"><span>Student Only (Baseline)</span><span>56.0%</span></div>
+                        <div class="w-full bg-slate-200 h-10 rounded-full overflow-hidden"><div class="bg-slate-400 h-full" style="width: 56%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-2 font-bold text-blue-600"><span>Student + Distillation (Proposed)</span><span>63.3%</span></div>
+                        <div class="w-full bg-slate-200 h-10 rounded-full overflow-hidden shadow-inner"><div class="bg-blue-600 h-full" style="width: 63.3%"></div></div>
+                    </div>
+                </div>
+                <p class="mt-12 text-slate-500 text-sm italic">* Metrics on diverse wildfire dataset (mIoU)</p>
+            </div>
+            <div class="space-y-8 text-2xl font-bold text-slate-700">
+                <p>• 지식 증류 적용 시 <span class="text-blue-600">mIoU 7.3%p 향상</span></p>
+                <p>• 경량 모델임에도 Teacher의 표현력 흡수</p>
+                <p>• BBox만으로 학습했음에도 높은 정확도 달성</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 15: Qualitative Results -->
+    <div class="slide">
+        <div class="tag">Part 3</div>
+        <h2>정성 결과 해석 (Table 5)</h2>
+        <div class="flex-1 min-h-0">
+            <div class="img-container h-full"><img src="images/table5.jpg"><div class="img-placeholder">images/table5.jpg</div></div>
+        </div>
+    </div>
+
+    <!-- Slide 16: Project Context -->
+    <div class="slide justify-center items-center text-center">
+        <div class="tag">Part 4</div>
+        <h2 class="text-5xl mb-16 border-none p-0">회사 과제 요약 (문제 재정의)</h2>
+        <div class="grid grid-cols-3 gap-10 w-full max-w-5xl">
+            <div class="p-12 bg-blue-50 rounded-3xl shadow-sm border border-blue-100"><i class="fas fa-video text-5xl text-blue-500 mb-8"></i><p class="text-2xl font-black text-slate-800">실시간 영상</p></div>
+            <div class="p-12 bg-orange-50 rounded-3xl shadow-sm border border-orange-100"><i class="fas fa-exclamation-triangle text-5xl text-orange-500 mb-8"></i><p class="text-2xl font-black text-slate-800">이상 상황 탐지</p></div>
+            <div class="p-12 bg-green-50 rounded-3xl shadow-sm border border-green-100"><i class="fas fa-microchip text-5xl text-green-500 mb-8"></i><p class="text-2xl font-black text-slate-800">엣지 환경</p></div>
+        </div>
+    </div>
+
+    <!-- Slide 17: Mapping Table -->
+    <div class="slide">
+        <div class="tag">Part 4</div>
+        <h2>논문 로직을 회사 과제에 대응</h2>
+        <div class="flex-1 flex flex-col justify-center">
+            <table class="w-full text-2xl border-collapse shadow-lg rounded-2xl overflow-hidden">
+                <thead><tr class="bg-slate-800 text-white"><th class="p-8 border border-slate-700">구분</th><th class="p-8 border border-slate-700">논문 (Wildfire)</th><th class="p-8 border border-slate-700 bg-blue-900">회사 과제</th></tr></thead>
+                <tbody>
+                    <tr class="bg-white"><td class="p-8 border font-bold text-slate-500 bg-slate-50">Task</td><td class="p-8 border text-slate-700">Smoke Segmentation</td><td class="p-8 border font-black text-blue-700">사고/이상 영역 검지</td></tr>
+                    <tr class="bg-white"><td class="p-8 border font-bold text-slate-500 bg-slate-50">Teacher</td><td class="p-8 border text-slate-700">SAM / Foundation Model</td><td class="p-8 border font-black text-blue-700">서버 고정확 모델</td></tr>
+                    <tr class="bg-white"><td class="p-8 border font-bold text-slate-500 bg-slate-50">Student</td><td class="p-8 border text-slate-700">PIDNet (Real-time)</td><td class="p-8 border font-black text-blue-700">엣지 실시간 모델</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Slide 18: GMM Integration -->
+    <div class="slide">
+        <div class="tag">Part 4</div>
+        <h2>GMM 기반 구조와의 결합 제안</h2>
+        <div class="flex-1 flex flex-col justify-center space-y-12">
+            <div class="grid grid-cols-2 gap-12">
+                <div class="p-10 bg-blue-50 rounded-3xl border border-blue-100 shadow-sm">
+                    <div class="flex items-center gap-6 mb-6"><div class="w-16 h-16 bg-blue-500 rounded-2xl flex items-center justify-center text-white text-3xl font-bold">1</div><h3 class="text-3xl font-black text-blue-800">GMM: 변화 후보 탐지</h3></div>
+                    <p class="text-xl text-slate-600 leading-relaxed">배경 모델링을 통해 움직임이나 변화가 있는 ROI(관심 영역)를 1차적으로 선별하여 연산 부하 감소</p>
+                </div>
+                <div class="p-10 bg-orange-50 rounded-3xl border border-orange-100 shadow-sm">
+                    <div class="flex items-center gap-6 mb-6"><div class="w-16 h-16 bg-orange-500 rounded-2xl flex items-center justify-center text-white text-3xl font-bold">2</div><h3 class="text-3xl font-black text-orange-800">Seg: 정밀 의미 판별</h3></div>
+                    <p class="text-xl text-slate-600 leading-relaxed">선별된 ROI 내에서만 PIDNet 세그멘테이션을 수행하여 실제 사고 여부를 정밀하게 확정</p>
+                </div>
+            </div>
+            <div class="p-8 bg-slate-900 rounded-2xl text-center shadow-xl"><p class="text-3xl font-black text-green-400"><i class="fas fa-rocket mr-4"></i> 연산 효율 극대화 + 오검출 감소</p></div>
+        </div>
+    </div>
+
+    <!-- Slide 19: Advantages -->
+    <div class="slide">
+        <div class="tag">Part 4</div>
+        <h2>실무 적용 시 장점</h2>
+        <div class="grid grid-cols-3 gap-8 flex-1 items-center text-center">
+            <div class="p-10 border-2 border-slate-100 rounded-3xl h-72 flex flex-col justify-center shadow-sm"><i class="fas fa-expand-arrows-alt text-5xl text-blue-500 mb-8"></i><p class="text-2xl font-black text-slate-800 mb-4">단순 Detect 탈피</p><p class="text-lg text-slate-400 font-medium">픽셀 단위의 정밀 영역 파악</p></div>
+            <div class="p-10 border-2 border-slate-100 rounded-3xl h-72 flex flex-col justify-center shadow-sm"><i class="fas fa-brain text-5xl text-orange-500 mb-8"></i><p class="text-2xl font-black text-slate-800 mb-4">상태 기반 판단</p><p class="text-lg text-slate-400 font-medium">객체의 형태 변화 분석</p></div>
+            <div class="p-10 border-2 border-slate-100 rounded-3xl h-72 flex flex-col justify-center shadow-sm"><i class="fas fa-map-marked-alt text-5xl text-green-500 mb-8"></i><p class="text-2xl font-black text-slate-800 mb-4">위험도 맵 생성</p><p class="text-lg text-slate-400 font-medium">시각적 관제 강화</p></div>
+        </div>
+    </div>
+
+    <!-- Slide 20: Limitations -->
+    <div class="slide">
+        <div class="tag">Part 4</div>
+        <h2>한계와 실무적 대응</h2>
+        <div class="grid grid-cols-2 gap-12 flex-1 items-center">
+            <div class="p-12 bg-red-50 rounded-3xl border border-red-100 h-5/6 flex flex-col justify-center shadow-sm"><h4 class="text-3xl font-black text-red-800 mb-10">예상되는 한계</h4><ul class="space-y-8 text-2xl text-red-700 font-bold"><li>• 데이터 편향성 문제</li><li>• 유사 현상 오검출</li></ul></div>
+            <div class="p-12 bg-blue-50 rounded-3xl border border-blue-100 h-5/6 flex flex-col justify-center shadow-sm"><h4 class="text-3xl font-black text-blue-800 mb-10">실무적 대응 방안</h4><ul class="space-y-8 text-2xl text-blue-700 font-bold"><li>• 시간 누적 판단 정책</li><li>• 다중 기준 적용</li></ul></div>
+        </div>
+    </div>
+
+    <!-- Slide 21: Scalability -->
+    <div class="slide justify-center items-center text-center">
+        <div class="tag">Part 4</div>
+        <h2 class="text-5xl mb-16 border-none p-0">확장 가능성</h2>
+        <div class="flex gap-16 flex-1 items-center justify-center">
+            <div class="flex flex-col items-center"><div class="w-32 h-32 bg-slate-100 rounded-full flex items-center justify-center mb-6 shadow-inner"><i class="fas fa-fire-alt text-4xl text-slate-400"></i></div><p class="text-2xl font-black text-slate-800">Heatmap 위험도</p></div>
+            <div class="flex flex-col items-center"><div class="w-32 h-32 bg-slate-100 rounded-full flex items-center justify-center mb-6 shadow-inner"><i class="fas fa-history text-4xl text-slate-400"></i></div><p class="text-2xl font-black text-slate-800">시간 변화 분석</p></div>
+            <div class="flex flex-col items-center"><div class="w-32 h-32 bg-slate-100 rounded-full flex items-center justify-center mb-6 shadow-inner"><i class="fas fa-project-diagram text-4xl text-slate-400"></i></div><p class="text-2xl font-black text-slate-800">Hybrid 구조</p></div>
+        </div>
+    </div>
+
+    <!-- Slide 22: Conclusion -->
+    <div class="slide justify-center items-center text-center">
+        <h2 class="text-6xl font-black text-slate-900 mb-12 border-none p-0">결론 및 시사점</h2>
+        <div class="max-w-4xl space-y-8 mb-20 text-left">
+            <p class="text-3xl text-slate-600 font-medium leading-relaxed">1. 지식 증류를 통해 <b>실시간 세그멘테이션</b>의 실무적 가능성 확인</p>
+            <p class="text-3xl text-slate-600 font-medium leading-relaxed">2. <b>Soft Label</b> 학습으로 연기/화염의 모호한 경계 탐지 성능 극대화</p>
+            <p class="text-3xl text-slate-600 font-medium leading-relaxed">3. 당사 과제의 <b>GMM + SSO 관리 체계</b>와 결합하여 지능형 관제 고도화</p>
+        </div>
+        <div class="p-8 bg-slate-50 rounded-2xl border border-slate-200 text-left w-full max-w-5xl">
+            <p class="text-sm font-black text-slate-400 mb-3 uppercase tracking-widest">Source Paper</p>
+            <p class="text-xl font-bold text-slate-800">"Detecting Wildfires on UAVs with Real-time Segmentation Trained by Larger Teacher Models" (2024)</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+        <button class="nav-btn" onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="slide-counter" id="slideNum">1 / 22</div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const slideDeck = document.getElementById('slide-deck');
+    const slideNumDisplay = document.getElementById('slideNum');
+
+    function scaleSlides() {
+        const winW = window.innerWidth;
+        const winH = window.innerHeight;
+        const scale = Math.min(winW / 1280, winH / 720) * 0.95;
+        slideDeck.style.transform = `scale(${scale})`;
+    }
+
+    function showSlide(n) {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (n + slides.length) % slides.length;
+        slides[currentSlide].classList.add('active');
+        slideNumDisplay.innerText = `${currentSlide + 1} / ${slides.length}`;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    window.addEventListener('resize', scaleSlides);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    scaleSlides();
+</script>
+
+</body>
+</html>
